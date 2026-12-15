@@ -8,3 +8,4 @@ build/
 *.jks
 *.p12
 *.mobileprovision
+output/

@@ -1,9 +1,9 @@
-// Builds the Power Platform folder from dist-dataverse/ into ../output/power-platform/.
+// Builds the Power Platform folder from dist-dataverse/ into output/power-platform/.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const code = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const target = code('../output/power-platform');
+const target = code('output/power-platform');
 mkdirSync(`${target}/web-resources`, { recursive: true });
 
 // The page first: the setup page shows its address. Types: 1 web page, 3 script.

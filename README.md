@@ -22,8 +22,7 @@ Besides the web version, the game can run inside a Microsoft Power Platform envi
 with nicknames, saved games and a top 10 stored in Dataverse. Players sign in with their Entra ID, so the
 game has no login of its own. An administrator can set the ball speeds for everyone.
 
-1. `npm install`, then `npm run dataverse` builds the package into `../output/power-platform/` (next to this
-   folder, not inside it): `bricks-setup.html`, the game files and a copy of the guide.
+1. `npm install`, then `npm run dataverse` builds the package into `output/power-platform/`: `bricks-setup.html`, the game files and a copy of the guide.
 2. Follow the guide, [dataverse/GUIDE.md](dataverse/GUIDE.md): run the one-click setup page in a development
    or sandbox environment (it creates the solution `BricksGame`, three tables and the security role), make a
    model-driven app, give users access.
