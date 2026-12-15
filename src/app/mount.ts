@@ -44,8 +44,8 @@ export function mount(element: HTMLElement, options: { theme?: Theme; fields?: {
       element,
       () => state,
       (clientX, clientY) => toGame(clientX, clientY, canvas.getBoundingClientRect(), rules),
-      (x, y) => choiceAt(rules, theme, x, y),
-      (x, y) => menuItemAt(rules, theme, x, y),
+      (x, y) => choiceAt(rules, x, y),
+      (x, y) => menuItemAt(rules, x, y),
     ),
   ]);
   const player = createPlayer(element);

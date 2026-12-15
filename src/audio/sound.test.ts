@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { ownTheme, retroTheme } from '../config/theme';
+import { ownTheme } from '../config/theme';
 import type { GameEvent } from '../core/game';
 import { createPlayer, tonesFor } from './sound';
 
-const themes = [retroTheme, ownTheme];
+const themes = [ownTheme];
 
 it('gives one tone to each of paddle, wall and brick events, and none to serve, shrink or game over', () => {
   for (const t of themes) {
@@ -17,14 +17,13 @@ it('gives one tone to each of paddle, wall and brick events, and none to serve, 
 
 it('plays every event of a step in order', () => {
   const events: GameEvent[] = [{ type: 'wallHit' }, { type: 'brickBroken', row: 3, column: 0 }, { type: 'paddleHit' }];
-  expect(tonesFor(events, retroTheme, 4)).toEqual([retroTheme.sounds.wall, retroTheme.sounds.brick[3], retroTheme.sounds.paddle]);
+  expect(tonesFor(events, ownTheme, 4)).toEqual([ownTheme.sounds.wall, ownTheme.sounds.brick[3], ownTheme.sounds.paddle]);
 });
 
-it('pitches bricks by row on the original wall: top row 1200 Hz, bottom row 800 Hz in retro', () => {
-  const hz = (row: number, t = retroTheme, rows = 4) => tonesFor([{ type: 'brickBroken', row, column: 0 }], t, rows)[0]?.frequency;
-  expect([0, 1, 2, 3].map((row) => hz(row))).toEqual([1200, 1067, 933, 800]);
-  const own = [0, 1, 2, 3].map((row) => hz(row, ownTheme) ?? 0);
-  expect([...own].sort((a, b) => b - a)).toEqual(own);
+it('pitches bricks by row: the top row highest, falling towards the bottom row', () => {
+  const hz = [0, 1, 2, 3].map((row) => tonesFor([{ type: 'brickBroken', row, column: 0 }], ownTheme, 4)[0]?.frequency ?? 0);
+  expect(hz).toEqual([784, 659, 587, 523]);
+  expect([...hz].sort((a, b) => b - a)).toEqual(hz);
 });
 
 it('shares the brick tones out in pairs on the eight-row upright wall', () => {
@@ -57,7 +56,7 @@ it('gives one rising chirp per built row, higher for later rows, on both fields'
 });
 
 it('plays nothing when nothing happened (sound off is handled by mount, which does not call the player)', () => {
-  expect(tonesFor([], retroTheme, 4)).toEqual([]);
+  expect(tonesFor([], ownTheme, 4)).toEqual([]);
 });
 
 it('stays silent and never throws without Web Audio, and cleans up', () => {

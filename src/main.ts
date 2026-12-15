@@ -1,12 +1,12 @@
-import { pickTheme } from './app/look';
 import { mount } from './app/mount';
 import { showSpeedPanel } from './app/speedPanel';
+import { ownTheme } from './config/theme';
 import { builtInSpeeds, fieldsWith, isConfigMode, readSpeeds, STORAGE_KEY } from './app/speeds';
 
 const element = document.getElementById('game');
 if (!element) throw new Error('The page has no game element.');
 
-// Speeds set in ?mode=config are kept in this browser and used in every mode.
+// Speeds set in ?mode=config are kept in this browser.
 const storage = (() => {
   try {
     return window.localStorage;
@@ -15,7 +15,7 @@ const storage = (() => {
   }
 })();
 const speeds = readSpeeds(storage);
-mount(element, { theme: pickTheme(location.search), fields: fieldsWith(speeds) });
+mount(element, { theme: ownTheme, fields: fieldsWith(speeds) });
 element.focus();
 
 if (isConfigMode(location.search)) {

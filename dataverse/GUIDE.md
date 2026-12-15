@@ -2,8 +2,7 @@
 
 Neural Bricks is a brick game with its own look and sounds (night navy field, rounded bricks, own
 menus), built on the game rules of *Bricks* (1984) by Vince Bly. It is unofficial and not made or
-endorsed by Vince Bly; no code, graphics or sounds of the original are used. This package has only
-the Neural Bricks look.
+endorsed by Vince Bly; no code, graphics or sounds of the original are used.
 
 The technical names (solution `BricksGame`, prefix `brk`, the tables) keep the word "Bricks"; only
 what players see is called Neural Bricks.
@@ -152,6 +151,5 @@ publish all, then continue with step 2.
 - A nickname is chosen once. An administrator can change `brk_nickname` on the record.
 - Nicknames hide names in the game only. Whoever can read the table can see the record owner.
 - A phone held upright plays a taller field than a PC; both count in the same top list.
-- The retro look (`?mode=retro`) of the web version is not part of this package.
 - Closing the page during a game saves it as not completed, if the browser still sends the request.
 - To remove the game: delete the app, then delete the managed solution (this deletes all its data).

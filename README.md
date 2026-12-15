@@ -6,12 +6,11 @@ original; no original code, graphics or sounds are used.
 
 **Play it:** https://foxincontext.com/neuralbricks/ - a project by Fox in Context.
 
-## Looks
+## Look
 
-- **Neural Bricks** (default): the game's own design - night navy field, rounded bricks and paddle,
-  own colours, fonts, menus and sounds. This is the look of the public web version and the only look
-  of the Power Platform package (`dataverse/`).
-- `?mode=retro` (web version only): an older look in the style of the 1984 game, kept for comparison.
+- **Neural Bricks**: the game's own design - night navy field, rounded bricks and paddle,
+  own colours, fonts, menus and sounds. The same look is used in the web version and in the Power
+  Platform package (`dataverse/`).
 - `?mode=config` (web version): a panel to set the ball speeds, kept in the browser. In the Power
   Platform package an administrator sets them for everyone (see `dataverse/GUIDE.md`).
 
@@ -27,7 +26,7 @@ game has no login of its own. An administrator can set the ball speeds for every
    or sandbox environment (it creates the solution `BricksGame`, three tables and the security role), make a
    model-driven app, give users access.
 
-Tested in a real Dataverse developer environment (December 2026). Only the Neural Bricks look is in this build.
+Tested in a real Dataverse developer environment (December 2026).
 
 ## Running it
 

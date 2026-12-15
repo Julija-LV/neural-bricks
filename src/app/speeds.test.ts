@@ -9,7 +9,7 @@ const store = (value: string | null) => ({ getItem: (key: string) => (key === ST
 it('opens the panel only for mode=config, in any case', () => {
   expect(isConfigMode('?mode=config')).toBe(true);
   expect(isConfigMode('?MODE=Config')).toBe(true);
-  expect(isConfigMode('?mode=retro')).toBe(false);
+  expect(isConfigMode('?mode=play')).toBe(false);
   expect(isConfigMode('')).toBe(false);
 });
 
@@ -44,7 +44,7 @@ it('puts the speeds into both fields and keeps the rest of the rules', () => {
 it('finds mode=config inside the data parameter of a web resource', () => {
   expect(isConfigModeWithData('?data=mode%3Dconfig')).toBe(true);
   expect(isConfigModeWithData('?mode=config')).toBe(true);
-  expect(isConfigModeWithData('?data=mode%3Dretro')).toBe(false);
+  expect(isConfigModeWithData('?data=mode%3Dplay')).toBe(false);
   expect(isConfigModeWithData('?orglcid=1033')).toBe(false);
 });
 

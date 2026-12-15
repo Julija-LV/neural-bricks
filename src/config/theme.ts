@@ -16,15 +16,13 @@ export interface Sounds {
   readonly rowBuilt: readonly Tone[];
 }
 
-/** Colours, sounds and texts. Colours are the CGA palette. */
+/** Colours, sounds and texts. */
 export interface Theme {
-  /** Which drawing the renderer uses. */
-  readonly look: 'retro' | 'own';
   readonly background: string;
   /** The field background per wall level, repeating; the first is the level 1 background. */
   readonly levelBackgrounds: readonly string[];
   readonly border: string;
-  /** The field colour (retro) or the layer laid over the field (own look) while a lost ball flashes. */
+  /** The layer laid over the field while a lost ball flashes. */
   readonly flash: string;
   /** How strongly the flash covers the field: 1 fills it, less lays a translucent layer over it. */
   readonly flashOpacity: number;
@@ -83,42 +81,8 @@ function pageLines(moveLine: string): readonly string[] {
   ];
 }
 
-export const retroTheme: Theme = {
-  look: 'retro',
-  background: '#0000aa',
-  levelBackgrounds: ['#0000aa', '#00aa00', '#aa5500', '#000000'],
-  border: '#ffffff',
-  flash: '#aa0000',
-  flashOpacity: 1,
-  status: '#000000',
-  text: '#ffffff',
-  paddle: '#ffffff',
-  ball: '#ffffff',
-  fullMarker: '#55ffff',
-  shrunkMarker: '#ff5555',
-  bricks: [
-    { outline: '#55ffff', core: '#ffffff' },
-    { outline: '#ff5555', core: '#55ffff' },
-    { outline: '#ffff55', core: '#aa00aa' },
-    { outline: '#ff55ff', core: '#ffff55' },
-  ],
-  // notes/rules.md: square waves. Brick pitch 1200 Hz on the top row down to 800 Hz on the bottom row.
-  sounds: {
-    paddle: { wave: 'square', frequency: 180, seconds: 0.025, volume: 0.08 },
-    wall: { wave: 'square', frequency: 500, seconds: 0.02, volume: 0.08 },
-    brick: [1200, 1067, 933, 800].map((frequency) => ({ wave: 'square' as const, frequency, seconds: 0.025, volume: 0.08 })),
-    lost: { wave: 'square', frequency: 300, to: 80, seconds: 0.5, volume: 0.08 },
-    rowBuilt: [400, 500, 600, 700].map((frequency) => ({ wave: 'square' as const, frequency, to: frequency * 1.4, seconds: 0.12, volume: 0.08 })),
-  },
-  font: '8px "Courier New", monospace',
-  titleFont: '8px "Courier New", monospace',
-  buttonFont: '8px "Courier New", monospace',
-  texts: { ball: 'Ball:', ballOf: 'Ball {n} of {total}', score: 'score:', ready: 'READY {level} ?', gameOver: 'GAME OVER', serveKey: 'Press a key', serveTap: 'Touch to start', pressKey: 'Press a key', tap: 'Touch to start', title: '*** BRICKS ***', start: '1  Start game', menuKey: 'Press a key', menuTap: 'Touch to start', finalScore: 'Final score: ', challenge: 'Challenge ?', choices: ['1 Player', '2 Expert', '3 Master'], chooseKey: '', chooseTap: '', soundOn: '3  Sound on', soundOff: '3  Sound off', paused: 'PAUSED', pausedKey: 'Press a key', pausedTap: 'Touch to continue', instructions: '2  Instructions', instructionsTitle: 'INSTRUCTIONS', instructionsKeys: pageLines('Move the paddle with the arrow keys.'), instructionsTouch: pageLines('Touch where the paddle should go.'), instructionsBack: 'Press a key', instructionsBackTap: 'Touch to go back', about: '4  About', aboutTitle: 'ABOUT', aboutLines: ['An unofficial recreation of BRICKS,', 'written by Vince Bly in 1984.', '', 'Made from scratch: no code, graphics', 'or sound of the original are used.', 'Not made or endorsed by Vince Bly.'], aboutBack: 'Press a key' },
-};
-
-/** The game's own look: night navy, rounded shapes, a status bar under the paddle. Reuses the fields as noted. */
+/** The game's look: night navy, rounded shapes, a status bar under the paddle. */
 export const ownTheme: Theme = {
-  look: 'own',
   background: '#141a2e',
   levelBackgrounds: ['#141a2e', '#1c1633', '#0f2329', '#24161f'],
   flash: '#e8735a', // a translucent layer over the field
