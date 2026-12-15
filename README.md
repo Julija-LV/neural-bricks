@@ -16,6 +16,20 @@ original; no original code, graphics or sounds are used.
   Platform package an administrator sets them for everyone (see `dataverse/GUIDE.md`).
 
 
+## Power Platform (Dataverse)
+
+Besides the web version, the game can run inside a Microsoft Power Platform environment: a web resource
+with nicknames, saved games and a top 10 stored in Dataverse. Players sign in with their Entra ID, so the
+game has no login of its own. An administrator can set the ball speeds for everyone.
+
+1. `npm install`, then `npm run dataverse` builds the package into `../output/power-platform/` (next to this
+   folder, not inside it): `bricks-setup.html`, the game files and a copy of the guide.
+2. Follow the guide, [dataverse/GUIDE.md](dataverse/GUIDE.md): run the one-click setup page in a development
+   or sandbox environment (it creates the solution `BricksGame`, three tables and the security role), make a
+   model-driven app, give users access.
+
+Tested in a real Dataverse developer environment (December 2026). Only the Neural Bricks look is in this build.
+
 ## Running it
 
 Needs Node.js 22.12 or newer.
