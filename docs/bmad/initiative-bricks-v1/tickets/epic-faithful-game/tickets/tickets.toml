@@ -1,0 +1,109 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The menu starts a game and game over returns to it"
+description = "A menu with Start opens the game; after the last ball the game over screen shows the final score and returns to the menu. Both looks. Tracer bullet through core screens, drawing and input."
+verify = "In both looks, on PC and phone: menu, Start, play to the last lost ball, final score, back to the menu."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Three difficulties"
+description = "A Challenge screen offers Player, Expert and Master (100, 132, 165 px/s); READY <level> ? before each ball. Both looks."
+verify = "Each difficulty starts a game whose ball moves at its speed; the owner plays all three."
+covers = ["R1"]
+after = [1]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Endless walls"
+description = "A cleared wall rebuilds row by row; score and balls carry over; the level number rises and the background changes per level (retro: blue, green, then further colours; own look: a tint shift)."
+verify = "Clearing two walls in each look rebuilds the wall twice with the score kept and the background changed."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Sounds for every event"
+description = "Synthesised sounds for paddle, wall, brick, lost ball and wall build: retro square waves per the rules, the own look its own softer set; sound on and off in the menu."
+verify = "One ball played with sound on plays each event's sound in each look; with sound off it is silent."
+covers = ["R3"]
+after = [1, 3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Instructions page"
+description = "The menu opens an Instructions page that explains the keys, touch and aiming with the paddle (ends flat and outward, middle at 45 degrees), with a picture of the three zones, in our own words. Both looks."
+verify = "The page opens from the menu, fits PC and phone, and returns to the menu."
+covers = ["R5"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 6
+type = "story"
+title = "About page with credit"
+description = "The menu opens an About page that credits Vince Bly (1984) and says this is an unofficial recreation. Both looks."
+verify = "The page opens from the menu, shows the credit text, and returns to the menu."
+covers = ["R4"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Pause screen"
+description = "When the game loses focus or the tab is hidden, a pause screen shows; returning resumes play after a short countdown. Both looks."
+verify = "Switching away mid-ball shows the pause screen; coming back counts down and the ball continues where it was."
+covers = ["R6"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Feedback on a lost ball"
+description = "A lost ball flashes the field briefly and shows the ball count (for example Ball 2 of 3); phones also vibrate. Both looks."
+verify = "Losing a ball shows the flash and the count; on a phone it vibrates."
+covers = ["R7"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Original keys and pixel shape"
+description = "Ins and Caps Lock move the paddle as in the original; the owner judges square against taller pixels in retro and the choice goes into the theme."
+verify = "Ins and Caps Lock move the paddle in Chrome and Edge; the owner's pixel-shape choice is shown on the PC."
+covers = ["R8"]
+after = [1]
+hitl = true
+risk = "low"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped at its start from the plans and review findings this epic deferred."
+verify = "npm test and npm run build pass, and both looks play as before."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+hitl = false
+risk = "low"

@@ -1,0 +1,22 @@
+[[epic]]
+id = 1
+slug = "epic-playable-core"
+title = "One wall is playable on PC"
+description = "On the locally served page a player clears bricks with paddle and ball, scores, and has 3 balls."
+covers = ["R1"]
+
+[[epic]]
+id = 2
+slug = "epic-faithful-game"
+title = "It looks, sounds and flows like the original"
+description = "Menu, difficulties, screens, colours, sounds, endless walls and credit follow the rules."
+covers = ["R2", "R3", "R6"]
+after = [{ epic = 1, needs = "the playable core and its config file" }]
+
+[[epic]]
+id = 3
+slug = "epic-phone"
+title = "It plays well on a phone"
+description = "A player plays the game by touch on a phone, and it is ready to be installed once hosted."
+covers = ["R4", "R5"]
+after = [{ epic = 1, needs = "the playable core" }]

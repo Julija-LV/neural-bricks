@@ -1,0 +1,50 @@
+[[entry]]
+id = 1
+type = "story"
+title = "A key moves the paddle and the ball breaks a brick"
+description = "Scaffolds the TypeScript canvas app and the thinnest path from key press to score."
+verify = "On the local page the arrows move the paddle, the ball breaks one brick and the score rises."
+covers = ["R1"]
+after = []
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Paddle and ball behave like the original"
+description = "Fixed time step, paddle speed, wall and paddle bounce angles, ball speed, all from the config file."
+verify = "Tests pass for each bounce and speed rule, and the owner accepts the feel."
+covers = ["R1"]
+after = [1]
+risk = "high"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The full wall scores correctly"
+description = "Four rows of 17 bricks with their colours and points."
+verify = "Clearing the wall gives 5100 points."
+covers = ["R1"]
+after = [1]
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Three balls, serving and the shrinking paddle"
+description = "Ready prompt, serve, lost ball, ball counter, game over and paddle shrink."
+verify = "A game ends after the third lost ball and the paddle shrinks after the ball hits the top wall."
+covers = ["R1"]
+after = [2, 3]
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup of what the plans and reviews deferred."
+verify = "All tests still pass and deferred findings are closed or recorded."
+covers = ["R1"]
+after = [1, 2, 3, 4]
+risk = "low"
+

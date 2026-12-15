@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-dataverse/
+build/
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

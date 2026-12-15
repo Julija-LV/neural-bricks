@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Touch moves the paddle"
+description = "The paddle runs to the finger wherever it touches and stops under it; a tap starts the ball. The page fits a phone. (Changed 2026-12-12 after the owner's phone test: holding a screen half reacted poorly.)"
+verify = "At phone size a whole ball is played by touch alone, and the page does not scroll or zoom."
+covers = ["R4"]
+after = []
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The game can be installed"
+description = "Manifest, icon and service worker, so a phone can install the game once it is hosted on HTTPS."
+verify = "The production build on localhost has a valid manifest and runs with the network off."
+covers = ["R5"]
+after = [1]
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "An upright phone gets a taller field"
+description = "A phone held upright plays a narrower, taller field (12 columns, 8 rows, thicker paddle, faster ball and paddle) that fills the screen; the PC and a turned phone keep the original 320 x 200. Not in the 1984 game; owner's request 2026-12-12."
+verify = "At 375 x 812 the field fills the width and most of the height, all text is readable, and a whole ball is played; the PC view is unchanged."
+covers = ["R4"]
+after = [1]
+risk = "medium"

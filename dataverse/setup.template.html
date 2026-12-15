@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neural Bricks - setup</title>
+    <style>
+      body { max-width: 720px; margin: 24px auto; padding: 0 16px; color: #1b1b1b; background: #fff; font: 14px "Segoe UI", system-ui, sans-serif; }
+      button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #0b556a; color: #fff; font-size: 14px; cursor: pointer; }
+      button:disabled { opacity: 0.6; }
+      pre { white-space: pre-wrap; padding: 12px; background: #f3f2f1; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Neural Bricks - setup</h1>
+    <p>Creates the solution <b>BricksGame</b> in this environment: three tables, their keys, the security role <b>Bricks Player</b> and the game's web resources. Run it as System Administrator or System Customizer, in a development or sandbox environment first. It can be run again; what exists is kept and the game files are updated.</p>
+    <p id="where"></p>
+    <button type="button" id="run">Create in this environment</button>
+    <pre id="log" role="status"></pre>
+    <script>
+      'use strict';
+      // Filled in by tools/pack-dataverse.mjs.
+      const FILES = __FILES__;
+      const SOLUTION = 'BricksGame';
+      const API = '/api/data/v9.2/';
+      const out = document.getElementById('log');
+      const button = document.getElementById('run');
+      const log = (text) => { out.textContent += text + '\n'; };
+      let language = 1033;
+
+      async function call(path, method = 'GET', body, inSolution = false, extra = {}) {
+        const headers = { Accept: 'application/json', 'OData-Version': '4.0', 'OData-MaxVersion': '4.0', Consistency: 'Strong', ...extra };
+        if (body !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
+        if (inSolution) headers['MSCRM.SolutionUniqueName'] = SOLUTION;
+        const response = await fetch(API + path, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
+        if (!response.ok) {
+          let message = response.status + ' ' + response.statusText;
+          try { message = (await response.json()).error.message; } catch { /* no JSON body */ }
+          const error = new Error(method + ' ' + path + ': ' + message);
+          error.status = response.status;
+          throw error;
+        }
+        const id = /\(([0-9a-f-]{36})\)/i.exec(response.headers.get('OData-EntityId') || '');
+        const text = response.status === 204 ? '' : await response.text();
+        return text ? JSON.parse(text) : { id: id && id[1] };
+      }
+
+      /** True when a metadata item exists. */
+      async function exists(path) {
+        try { await call(path); return true; } catch (error) { if (error.status === 404) return false; throw error; }
+      }
+
+      const first = async (path) => (await call(path)).value[0];
+
+      const label = (text) => ({ '@odata.type': 'Microsoft.Dynamics.CRM.Label', LocalizedLabels: [{ '@odata.type': 'Microsoft.Dynamics.CRM.LocalizedLabel', Label: text, LanguageCode: language }] });
+
+      const text = (schema, name, length, primary = false) => ({ '@odata.type': 'Microsoft.Dynamics.CRM.StringAttributeMetadata', SchemaName: schema, DisplayName: label(name), MaxLength: length, FormatName: { Value: 'Text' }, IsPrimaryName: primary, RequiredLevel: { Value: primary ? 'ApplicationRequired' : 'None' } });
+      const number = (schema, name) => ({ '@odata.type': 'Microsoft.Dynamics.CRM.IntegerAttributeMetadata', SchemaName: schema, DisplayName: label(name), Format: 'None', MinValue: 0, MaxValue: 2147483647, RequiredLevel: { Value: 'None' } });
+      const yesNo = (schema, name) => ({ '@odata.type': 'Microsoft.Dynamics.CRM.BooleanAttributeMetadata', SchemaName: schema, DisplayName: label(name), RequiredLevel: { Value: 'None' }, OptionSet: { TrueOption: { Value: 1, Label: label('Yes') }, FalseOption: { Value: 0, Label: label('No') } } });
+
+      async function table(schema, set, one, many, primary, columns, ownership = 'UserOwned') {
+        const logical = schema.toLowerCase();
+        const path = "EntityDefinitions(LogicalName='" + logical + "')";
+        if (!(await exists(path + '?$select=LogicalName'))) {
+          log('Creating table ' + one + ' (this takes a moment)...');
+          await call('EntityDefinitions', 'POST', { '@odata.type': 'Microsoft.Dynamics.CRM.EntityMetadata', SchemaName: schema, EntitySetName: set, DisplayName: label(one), DisplayCollectionName: label(many), OwnershipType: ownership, IsActivity: false, HasActivities: false, HasNotes: false, Attributes: [primary] }, true);
+        } else log('Table ' + one + ' exists.');
+        for (const column of columns) {
+          if (await exists(path + "/Attributes(LogicalName='" + column.SchemaName.toLowerCase() + "')?$select=LogicalName")) continue;
+          log('  column ' + column.SchemaName.toLowerCase());
+          await call(path + '/Attributes', 'POST', column, true);
+        }
+      }
+
+      async function key(schema, name, column) {
+        const path = "EntityDefinitions(LogicalName='brk_player')/Keys";
+        const keys = (await call(path + '?$select=SchemaName')).value;
+        if (keys.some((found) => found.SchemaName.toLowerCase() === schema.toLowerCase())) return;
+        log('Creating key ' + name + '...');
+        await call(path, 'POST', { SchemaName: schema, DisplayName: label(name), KeyAttributes: [column] }, true);
+      }
+
+      async function privileges(table, wanted) {
+        const all = (await call("EntityDefinitions(LogicalName='" + table + "')?$select=Privileges")).Privileges;
+        return Object.entries(wanted).map(([type, depth]) => {
+          const found = all.find((privilege) => privilege.PrivilegeType === type);
+          if (!found) throw new Error('No ' + type + ' privilege on ' + table + '.');
+          return { PrivilegeId: found.PrivilegeId, Depth: depth };
+        });
+      }
+
+      async function run() {
+        language = (await first('organizations?$select=languagecode')).languagecode;
+
+        let publisher = await first("publishers?$select=publisherid&$filter=uniquename eq 'bricksgame'");
+        if (!publisher) {
+          log('Creating publisher...');
+          const made = await call('publishers', 'POST', { uniquename: 'bricksgame', friendlyname: 'Bricks Game', customizationprefix: 'brk', customizationoptionvalueprefix: 72500 });
+          publisher = { publisherid: made.id };
+        }
+        if (!(await first("solutions?$select=solutionid&$filter=uniquename eq '" + SOLUTION + "'"))) {
+          log('Creating solution...');
+          await call('solutions', 'POST', { uniquename: SOLUTION, friendlyname: 'Bricks Game', version: '1.0.0.0', 'publisherid@odata.bind': '/publishers(' + publisher.publisherid + ')' });
+        }
+
+        await table('brk_Player', 'brk_players', 'Bricks Player', 'Bricks Players', text('brk_Nickname', 'Nickname', 20, true), [text('brk_UserKey', 'User key', 40), number('brk_BestScore', 'Best score'), number('brk_BestDifficulty', 'Best difficulty')]);
+        await table('brk_GameSession', 'brk_gamesessions', 'Bricks Game Session', 'Bricks Game Sessions', text('brk_Name', 'Name', 100, true), [number('brk_Score', 'Score'), number('brk_Level', 'Level'), number('brk_Difficulty', 'Difficulty'), number('brk_DurationSeconds', 'Duration (seconds)'), yesNo('brk_Completed', 'Completed')]);
+
+        // One row per setting (today only 'ballspeeds', JSON). Everyone reads it; only administrators write it.
+        await table('brk_Setting', 'brk_settings', 'Bricks Setting', 'Bricks Settings', text('brk_Name', 'Name', 50, true), [text('brk_Value', 'Value', 400)], 'OrganizationOwned');
+
+        if (!(await exists("EntityDefinitions(LogicalName='brk_gamesession')/Attributes(LogicalName='brk_playerid')?$select=LogicalName"))) {
+          log('Creating the relationship Player -> Game Session...');
+          await call('RelationshipDefinitions', 'POST', { '@odata.type': 'Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata', SchemaName: 'brk_player_gamesession', ReferencedEntity: 'brk_player', ReferencingEntity: 'brk_gamesession', ReferencingEntityNavigationPropertyName: 'brk_PlayerId', CascadeConfiguration: { Assign: 'NoCascade', Delete: 'Cascade', Merge: 'NoCascade', Reparent: 'NoCascade', Share: 'NoCascade', Unshare: 'NoCascade' }, Lookup: { '@odata.type': 'Microsoft.Dynamics.CRM.LookupAttributeMetadata', SchemaName: 'brk_PlayerId', DisplayName: label('Player'), RequiredLevel: { Value: 'None' } } }, true);
+        }
+
+        await key('brk_UserKeyKey', 'One player per user', 'brk_userkey');
+        await key('brk_NicknameKey', 'Unique nickname', 'brk_nickname');
+
+        const unit = (await first('businessunits?$select=businessunitid&$filter=_parentbusinessunitid_value eq null')).businessunitid;
+        let role = await first("roles?$select=roleid&$filter=name eq 'Bricks Player' and _businessunitid_value eq " + unit);
+        if (!role) {
+          log('Creating security role Bricks Player...');
+          // isinherited 1: a role given to a team counts as the member's own, so "own records" works.
+          const made = await call('roles', 'POST', { name: 'Bricks Player', isinherited: 1, 'businessunitid@odata.bind': '/businessunits(' + unit + ')' }, true);
+          role = { roleid: made.id };
+        }
+        log('Setting the role privileges...');
+        // Basic = own records, Global = whole organisation.
+        const granted = [
+          ...(await privileges('brk_player', { Create: 'Basic', Read: 'Global', Write: 'Basic', Append: 'Basic', AppendTo: 'Basic' })),
+          ...(await privileges('brk_gamesession', { Create: 'Basic', Read: 'Basic', Append: 'Basic', AppendTo: 'Basic' })),
+          ...(await privileges('brk_setting', { Read: 'Global' })),
+        ].map((privilege) => ({ ...privilege, BusinessUnitId: unit }));
+        await call('roles(' + role.roleid + ')/Microsoft.Dynamics.CRM.AddPrivilegesRole', 'POST', { Privileges: granted });
+        await call('AddSolutionComponent', 'POST', { ComponentId: role.roleid, ComponentType: 20, SolutionUniqueName: SOLUTION, AddRequiredComponents: false });
+
+        const ids = [];
+        for (const file of FILES) {
+          const found = await first("webresourceset?$select=webresourceid&$filter=name eq '" + file.name + "'");
+          if (found) {
+            log('Updating ' + file.name);
+            await call('webresourceset(' + found.webresourceid + ')', 'PATCH', { content: file.content }, true);
+            ids.push(found.webresourceid);
+          } else {
+            log('Uploading ' + file.name);
+            const made = await call('webresourceset', 'POST', { name: file.name, displayname: file.name, webresourcetype: file.type, content: file.content }, true);
+            ids.push(made.id);
+          }
+        }
+
+        log('Publishing...');
+        await call('PublishXml', 'POST', { ParameterXml: '<importexportxml><entities><entity>brk_player</entity><entity>brk_gamesession</entity><entity>brk_setting</entity></entities><webresources>' + ids.map((id) => '<webresource>{' + id + '}</webresource>').join('') + '</webresources></importexportxml>' });
+        log('\nDone. The two keys become active within a few minutes.');
+        log('Game address: ' + location.origin + '/WebResources/' + FILES[0].name);
+        log('Next: give users the role Bricks Player (see README.md, step 3).');
+      }
+
+      document.getElementById('where').textContent = 'Environment: ' + location.origin;
+      button.addEventListener('click', async () => {
+        if (!confirm('Create the Bricks tables, role and web resources in ' + location.origin + '?')) return;
+        button.disabled = true;
+        out.textContent = '';
+        try {
+          await run();
+        } catch (error) {
+          log('\nStopped: ' + error.message + '\nFix the cause and run it again.');
+        }
+        button.disabled = false;
+      });
+    </script>
+  </body>
+</html>
